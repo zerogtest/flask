@@ -9,15 +9,13 @@ import typing as t
 from werkzeug.utils import import_string
 
 if t.TYPE_CHECKING:
-    import typing_extensions as te
-
     from .sansio.app import App
 
 
 T = t.TypeVar("T")
 
 
-class ConfigAttribute(t.Generic[T]):
+class ConfigAttribute[T]:
     """Makes an attribute forward to the config"""
 
     def __init__(
@@ -27,12 +25,12 @@ class ConfigAttribute(t.Generic[T]):
         self.get_converter = get_converter
 
     @t.overload
-    def __get__(self, obj: None, owner: None) -> te.Self: ...
+    def __get__(self, obj: None, owner: None) -> t.Self: ...
 
     @t.overload
     def __get__(self, obj: App, owner: type[App]) -> T: ...
 
-    def __get__(self, obj: App | None, owner: type[App] | None = None) -> T | te.Self:
+    def __get__(self, obj: App | None, owner: type[App] | None = None) -> T | t.Self:
         if obj is None:
             return self
 

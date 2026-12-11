@@ -15,7 +15,6 @@ from .signals import appcontext_popped
 from .signals import appcontext_pushed
 
 if t.TYPE_CHECKING:
-    import typing_extensions as te
     from _typeshed.wsgi import WSGIEnvironment
 
     from .app import Flask
@@ -151,7 +150,7 @@ def after_this_request(
 F = t.TypeVar("F", bound=t.Callable[..., t.Any])
 
 
-def copy_current_request_context(f: F) -> F:
+def copy_current_request_context[F: t.Callable[..., t.Any]](f: F) -> F:
     """Decorate a function to run inside the current request context. This can
     be used when starting a background task, otherwise it will not see the app
     and request objects that were active in the parent.
@@ -337,7 +336,7 @@ class AppContext:
         """
 
     @classmethod
-    def from_environ(cls, app: Flask, environ: WSGIEnvironment, /) -> te.Self:
+    def from_environ(cls, app: Flask, environ: WSGIEnvironment, /) -> t.Self:
         """Create an app context with request data from the given WSGI environ.
 
         :param app: The application this context represents.
@@ -352,7 +351,7 @@ class AppContext:
         """True if this context was created with request data."""
         return self._request is not None
 
-    def copy(self) -> te.Self:
+    def copy(self) -> t.Self:
         """Create a new context with the same data objects as this context. See
         :func:`.copy_current_request_context`.
 
@@ -503,7 +502,7 @@ class AppContext:
 
         collect_errors.raise_any("Errors during context teardown")
 
-    def __enter__(self) -> te.Self:
+    def __enter__(self) -> t.Self:
         self.push()
         return self
 

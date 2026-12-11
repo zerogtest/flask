@@ -82,7 +82,7 @@ F = t.TypeVar("F", bound=t.Callable[..., t.Any])
 
 # Other methods may call the overridden method with the new ctx arg. Remove it
 # and call the method with the remaining args.
-def remove_ctx(f: F) -> F:
+def remove_ctx[F: t.Callable[..., t.Any]](f: F) -> F:
     def wrapper(self: Flask, *args: t.Any, **kwargs: t.Any) -> t.Any:
         if args and isinstance(args[0], AppContext):
             args = args[1:]
@@ -94,7 +94,7 @@ def remove_ctx(f: F) -> F:
 
 # The overridden method may call super().base_method without the new ctx arg.
 # Add it to the args for the call.
-def add_ctx(f: F) -> F:
+def add_ctx[F: t.Callable[..., t.Any]](f: F) -> F:
     def wrapper(self: Flask, *args: t.Any, **kwargs: t.Any) -> t.Any:
         if not args:
             args = (app_ctx._get_current_object(),)
