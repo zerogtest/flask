@@ -23,11 +23,8 @@ jobs:
           - {name: Mac, python: '3.14', os: macos-latest}
           - {python: '3.13'}
           - {python: '3.12'}
-          - {python: '3.11'}
-          - {python: '3.10'}
-          - {name: PyPy, python: 'pypy-3.11', tox: pypy3.11}
           - {name: Minimum Versions, python: '3.14', tox: tests-min}
-          - {name: Development Versions, python: '3.10', tox: tests-dev}
+          - {name: Development Versions, python: '3.12', tox: tests-dev}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:

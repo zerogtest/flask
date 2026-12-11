@@ -49,20 +49,20 @@ def get_load_dotenv(default: bool = True) -> bool:
 
 
 @t.overload
-def stream_with_context(
-    generator_or_function: t.Iterator[t.AnyStr],
-) -> t.Iterator[t.AnyStr]: ...
+def stream_with_context[AnyStr: (bytes, str)](
+    generator_or_function: t.Iterator[AnyStr],
+) -> t.Iterator[AnyStr]: ...
 
 
 @t.overload
-def stream_with_context(
-    generator_or_function: t.Callable[..., t.Iterator[t.AnyStr]],
-) -> t.Callable[[t.Iterator[t.AnyStr]], t.Iterator[t.AnyStr]]: ...
+def stream_with_context[AnyStr: (bytes, str)](
+    generator_or_function: t.Callable[..., t.Iterator[AnyStr]],
+) -> t.Callable[[t.Iterator[AnyStr]], t.Iterator[AnyStr]]: ...
 
 
-def stream_with_context(
-    generator_or_function: t.Iterator[t.AnyStr] | t.Callable[..., t.Iterator[t.AnyStr]],
-) -> t.Iterator[t.AnyStr] | t.Callable[[t.Iterator[t.AnyStr]], t.Iterator[t.AnyStr]]:
+def stream_with_context[AnyStr: (bytes, str)](
+    generator_or_function: t.Iterator[AnyStr] | t.Callable[..., t.Iterator[AnyStr]],
+) -> t.Iterator[AnyStr] | t.Callable[[t.Iterator[AnyStr]], t.Iterator[AnyStr]]:
     """Wrap a response generator function so that it runs inside the current
     request context. This keeps :data:`.request`, :data:`.session`, and :data:`.g`
     available, even though at the point the generator runs the request context
@@ -123,7 +123,7 @@ def stream_with_context(
 
         return update_wrapper(decorator, generator_or_function)  # type: ignore[arg-type]
 
-    def generator() -> t.Iterator[t.AnyStr]:
+    def generator() -> t.Iterator[AnyStr]:
         if (ctx := _cv_app.get(None)) is None:
             raise RuntimeError(
                 "'stream_with_context' can only be used when a request"
@@ -414,8 +414,8 @@ def _prepare_send_file_kwargs(**kwargs: t.Any) -> dict[str, t.Any]:
     return kwargs
 
 
-def send_file(
-    path_or_file: os.PathLike[t.AnyStr] | str | t.IO[bytes],
+def send_file[AnyStr: (bytes, str)](
+    path_or_file: os.PathLike[AnyStr] | str | t.IO[bytes],
     mimetype: str | None = None,
     as_attachment: bool = False,
     download_name: str | None = None,
@@ -676,7 +676,4 @@ class _CollectErrors:
     def raise_any(self, message: str) -> None:
         """Raise if any errors were collected."""
         if self.errors:
-            if sys.version_info >= (3, 11):
-                raise BaseExceptionGroup(message, self.errors)  # noqa: F821
-            else:
-                raise self.errors[0]
+            raise BaseExceptionGroup(message, self.errors)

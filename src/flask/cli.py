@@ -377,7 +377,7 @@ pass_script_info = click.make_pass_decorator(ScriptInfo, ensure=True)
 F = t.TypeVar("F", bound=t.Callable[..., t.Any])
 
 
-def with_appcontext(f: F) -> F:
+def with_appcontext[F: t.Callable[..., t.Any]](f: F) -> F:
     """Wraps a callback so that it's guaranteed to be executed with the
     script's application context.
 
@@ -874,9 +874,7 @@ class SeparatedPathType(click.Path):
         self, value: t.Any, param: click.Parameter | None, ctx: click.Context | None
     ) -> t.Any:
         items = self.split_envvar_value(value)
-        # can't call no-arg super() inside list comprehension until Python 3.12
-        super_convert = super().convert
-        return [super_convert(item, param, ctx) for item in items]
+        return [super().convert(item, param, ctx) for item in items]
 
 
 @click.command("run", short_help="Run a development server.")

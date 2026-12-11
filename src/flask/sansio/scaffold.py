@@ -39,7 +39,7 @@ T_url_value_preprocessor = t.TypeVar(
 T_route = t.TypeVar("T_route", bound=ft.RouteCallable)
 
 
-def setupmethod(f: F) -> F:
+def setupmethod[F: t.Callable[..., t.Any]](f: F) -> F:
     f_name = f.__name__
 
     def wrapper_func(self: Scaffold, *args: t.Any, **kwargs: t.Any) -> t.Any:

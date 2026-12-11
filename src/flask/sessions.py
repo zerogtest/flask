@@ -5,7 +5,7 @@ import hashlib
 import typing as t
 from collections.abc import MutableMapping
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 
 from itsdangerous import BadSignature
 from itsdangerous import URLSafeTimedSerializer
@@ -14,8 +14,6 @@ from werkzeug.datastructures import CallbackDict
 from .json.tag import TaggedJSONSerializer
 
 if t.TYPE_CHECKING:  # pragma: no cover
-    import typing_extensions as te
-
     from .app import Flask
     from .wrappers import Request
     from .wrappers import Response
@@ -74,7 +72,7 @@ class SecureCookieSession(CallbackDict[str, t.Any], SessionMixin):
         self,
         initial: c.Mapping[str, t.Any] | None = None,
     ) -> None:
-        def on_update(self: te.Self) -> None:
+        def on_update(self: t.Self) -> None:
             self.modified = True
 
         super().__init__(initial, on_update)
@@ -227,7 +225,7 @@ class SessionInterface:
         lifetime configured on the application.
         """
         if session.permanent:
-            return datetime.now(timezone.utc) + app.permanent_session_lifetime
+            return datetime.now(UTC) + app.permanent_session_lifetime
         return None
 
     def should_set_cookie(self, app: Flask, session: SessionMixin) -> bool:
